@@ -1,9 +1,1 @@
-{
-  "extends": "@xyflow/tsconfig/react.json",
-  "display": "@xyflow/react",
-  "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "dist"],
-  "compilerOptions": {
-    "outDir": "dist"
-  }
-}
+{  "extends": "@xyflow/tsconfig/react.json",  "display": "@xyflow/react",  "include": ["src/**/*.ts", "src/**/*.tsx"],  "exclude": ["node_modules", "dist", "src/examples", "src/utils/versionHistory.test.ts"],  "compilerOptions": {    "outDir": "dist",    "rootDir": "src"  }}
