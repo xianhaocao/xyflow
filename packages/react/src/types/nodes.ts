@@ -2,6 +2,59 @@ import type { CSSProperties, MouseEvent as ReactMouseEvent, AriaRole, HTMLAttrib
 import type { CoordinateExtent, NodeBase, OnError, NodeProps as NodePropsBase, InternalNodeBase } from '@xyflow/system';
 
 import { NodeTypes } from './general';
+import { Edge } from './edges';
+
+/**
+ * Version history entry for a node
+ */
+export interface NodeVersion {
+  /** Unique identifier for the version */
+  id: string;
+  /** Timestamp when the version was created */
+  timestamp: Date;
+  /** Description of the changes */
+  description?: string;
+  /** The node data at this version */
+  data: Record<string, unknown>;
+  /** The node position at this version */
+  position: { x: number; y: number };
+  /** The node dimensions at this version */
+  dimensions?: { width?: number; height?: number };
+}
+
+/**
+ * Node with version history
+ */
+export type NodeWithHistory<NodeData extends Record<string, unknown> = Record<string, unknown>> = Node<NodeData> & {
+  /** Version history of the node */
+  history?: NodeVersion[];
+  /** Maximum number of versions to keep */
+  maxHistoryLength?: number;
+};
+
+/**
+ * Subflow node data
+ */
+export interface SubflowNodeData extends Record<string, unknown> {
+  /** Node label */
+  label: string;
+  /** Whether the subflow is expanded */
+  expanded?: boolean;
+  /** Nodes inside the subflow */
+  subNodes?: Node[];
+  /** Edges inside the subflow */
+  subEdges?: Edge[];
+  /** Nested flow data */
+  nestedFlowData?: {
+    nodes: Node[];
+    edges: Edge[];
+  };
+};
+
+/**
+ * Subflow node type
+ */
+export type SubflowNode = Node<SubflowNodeData, 'subflow'>;
 
 /**
  * The `Node` type represents everything React Flow needs to know about a given node.

@@ -14,6 +14,8 @@ import {
 
 import useViewportHelper from './useViewportHelper';
 import { useStore, useStoreApi } from './useStore';
+import { createNodeVersion as createNodeVersionUtil, addNodeVersion, rollbackNodeVersion as rollbackNodeVersionUtil, clearNodeHistory as clearNodeHistoryUtil, updateNodeWithHistory as updateNodeWithHistoryUtil } from '../utils/versionHistory';
+import type { NodeVersion, NodeWithHistory } from '../types';
 import { useBatchContext } from '../components/BatchProvider';
 import { elementToRemoveChange, isEdge, isNode } from '../utils';
 import type {
@@ -301,6 +303,93 @@ export function useReactFlow<NodeType extends Node = Node, EdgeType extends Edge
         batchContext.nodeQueue.push((nodes) => [...nodes]);
 
         return fitViewResolver.promise;
+      },
+      /**
+       * Creates a new version of a node and adds it to the history
+       * @param nodeId - The ID of the node to create a version for
+       * @param description - Optional description of the changes
+       * @returns The created version
+       */
+      createNodeVersion: (nodeId: string, description?: string) => {
+        const nodes = store.getState().nodes as NodeType[];
+        const node = nodes.find((n) => n.id === nodeId) as NodeType;
+        
+        if (!node) {
+          throw new Error(`Node with id ${nodeId} not found`);
+        }
+
+        const version = createNodeVersionUtil(node, description || '');
+        const updatedNode = addNodeVersion(node, version);
+
+        setNodes((nodes) => nodes.map((n) => (n.id === nodeId ? updatedNode : n)) as NodeType[]);
+        return version;
+      },
+      /**
+       * Rolls back a node to a specific version
+       * @param nodeId - The ID of the node to roll back
+       * @param versionId - The ID of the version to roll back to
+       * @returns The rolled back node and the version that was restored
+       */
+      rollbackNodeVersion: (nodeId: string, versionId: string) => {
+        const nodes = store.getState().nodes as NodeType[];
+        const node = nodes.find((n) => n.id === nodeId) as NodeType;
+        
+        if (!node) {
+          throw new Error(`Node with id ${nodeId} not found`);
+        }
+
+        const { node: rolledBackNode, version } = rollbackNodeVersionUtil(node, versionId);
+        setNodes((nodes) => nodes.map((n) => (n.id === nodeId ? rolledBackNode : n)) as NodeType[]);
+        return { node: rolledBackNode, version };
+      },
+      /**
+       * Clears the version history of a node
+       * @param nodeId - The ID of the node to clear history for
+       */
+      clearNodeHistory: (nodeId: string) => {
+        const nodes = store.getState().nodes as NodeType[];
+        const node = nodes.find((n) => n.id === nodeId) as NodeType;
+        
+        if (!node) {
+          throw new Error(`Node with id ${nodeId} not found`);
+        }
+
+        const updatedNode = clearNodeHistoryUtil(node);
+        setNodes((nodes) => nodes.map((n) => (n.id === nodeId ? updatedNode : n)) as NodeType[]);
+      },
+      /**
+       * Gets the version history of a node
+       * @param nodeId - The ID of the node to get history for
+       * @returns The version history of the node
+       */
+      getNodeHistory: (nodeId: string) => {
+        const nodes = store.getState().nodes as NodeType[];
+        const node = nodes.find((n) => n.id === nodeId) as NodeType;
+        
+        if (!node) {
+          throw new Error(`Node with id ${nodeId} not found`);
+        }
+
+        return (node as unknown as NodeWithHistory).history || [];
+      },
+      /**
+       * Updates a node and adds a new version to its history
+       * @param nodeId - The ID of the node to update
+       * @param update - The update to apply to the node
+       * @param description - Optional description of the changes
+       * @returns The updated node
+       */
+      updateNodeWithHistory: (nodeId: string, update: Partial<Omit<NodeType, 'id' | 'type'>>, description?: string) => {
+        const nodes = store.getState().nodes as NodeType[];
+        const node = nodes.find((n) => n.id === nodeId) as NodeType;
+        
+        if (!node) {
+          throw new Error(`Node with id ${nodeId} not found`);
+        }
+
+        const updatedNode = updateNodeWithHistoryUtil(node, update, description || '');
+        setNodes((nodes) => nodes.map((n) => (n.id === nodeId ? updatedNode : n)) as NodeType[]);
+        return updatedNode;
       },
     };
   }, []);

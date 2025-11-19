@@ -34,6 +34,11 @@ export { applyNodeChanges, applyEdgeChanges } from './utils/changes';
 export { isNode, isEdge } from './utils/general';
 
 export * from './additional-components';
+// export { autoLayout } from './layout/autoLayout';
+
+export { default as SubflowNodeComponent } from './components/SubflowNode';
+export { createNodeVersion, addNodeVersion, rollbackNodeVersion, clearNodeHistory, updateNodeWithHistory } from './utils/versionHistory';
+export type { NodeVersion, NodeWithHistory, SubflowNodeData, SubflowNode } from './types';
 
 export * from './types';
 

@@ -1,0 +1,58 @@
+.subflow-node {
+  border: 2px solid #555;
+  border-radius: 8px;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.subflow-node.selected {
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.subflow-node.expanded {
+  width: 300px;
+  height: 200px;
+}
+
+.subflow-node:not(.expanded) {
+  width: 180px;
+  height: 60px;
+}
+
+.subflow-node > .react-flow__handle {
+  width: 10px;
+  height: 10px;
+  background-color: #555;
+}
+
+.subflow-node__header {
+  padding: 10px;
+  background-color: #555;
+  color: #fff;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.subflow-node__content {
+  padding: 10px;
+  flex: 1;
+  display: none;
+  overflow: auto;
+  font-size: 12px;
+  color: #666;
+}
+
+.subflow-node.expanded .subflow-node__content {
+  display: block;
+}
+
+.subflow-node__expand-icon {
+  font-size: 16px;
+}
